@@ -1,0 +1,6 @@
+.avatar { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; border-radius: 50%; background: var(--color-action-secondary, #ecfdf5); color: var(--color-action-primary, #047857); vertical-align: middle; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar svg { width: 50%; height: 50%; }
+.compact { width: 28px; height: 28px; }
+.profile { width: 64px; height: 64px; }
+@media (max-width: 640px) { .profile { width: 56px; height: 56px; } }

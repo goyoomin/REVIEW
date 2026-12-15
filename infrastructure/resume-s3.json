@@ -1,0 +1,87 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Private S3 storage for RE:VIEW resumes. The application policy is created but is not attached to any principal.",
+  "Parameters": {
+    "FrontendOrigin": {
+      "Type": "String",
+      "Description": "Exact HTTPS origin of the deployed RE:VIEW frontend, without a trailing slash.",
+      "AllowedPattern": "^https://[A-Za-z0-9.-]+(:[0-9]+)?$",
+      "ConstraintDescription": "Provide a single HTTPS origin without a path, wildcard, or trailing slash."
+    },
+    "DevelopmentOrigin": {
+      "Type": "String",
+      "Default": "",
+      "Description": "Optional local frontend origin, such as http://localhost:3000.",
+      "AllowedPattern": "^$|^http://(localhost|127\\.0\\.0\\.1)(:[0-9]+)?$"
+    }
+  },
+  "Conditions": {
+    "HasDevelopmentOrigin": { "Fn::Not": [{ "Fn::Equals": [{ "Ref": "DevelopmentOrigin" }, ""] }] }
+  },
+  "Resources": {
+    "ResumeBucket": {
+      "Type": "AWS::S3::Bucket",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "BlockPublicPolicy": true,
+          "IgnorePublicAcls": true,
+          "RestrictPublicBuckets": true
+        },
+        "OwnershipControls": {
+          "Rules": [{ "ObjectOwnership": "BucketOwnerEnforced" }]
+        },
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [{
+            "ServerSideEncryptionByDefault": { "SSEAlgorithm": "AES256" }
+          }]
+        },
+        "CorsConfiguration": {
+          "CorsRules": [{
+            "AllowedMethods": ["PUT"],
+            "AllowedOrigins": [
+              { "Ref": "FrontendOrigin" },
+              { "Fn::If": ["HasDevelopmentOrigin", { "Ref": "DevelopmentOrigin" }, { "Ref": "AWS::NoValue" }] }
+            ],
+            "AllowedHeaders": [
+              "Content-Type",
+              "x-amz-checksum-sha256",
+              "x-amz-server-side-encryption"
+            ],
+            "MaxAge": 300
+          }]
+        }
+      }
+    },
+    "ResumeObjectPolicy": {
+      "Type": "AWS::IAM::ManagedPolicy",
+      "Properties": {
+        "Description": "RE:VIEW application access only to private resume objects.",
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [{
+            "Effect": "Allow",
+            "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+            "Resource": [{ "Fn::Sub": "${ResumeBucket.Arn}/resumes/*" }]
+          }]
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "BucketName": {
+      "Description": "Set this as AWS_S3_BUCKET_NAME on the application server.",
+      "Value": { "Ref": "ResumeBucket" }
+    },
+    "BucketRegion": {
+      "Description": "Set this as AWS_REGION on the application server.",
+      "Value": { "Ref": "AWS::Region" }
+    },
+    "ApplicationPolicyArn": {
+      "Description": "Attach this policy to the application's IAM principal; the stack does not grant access automatically.",
+      "Value": { "Ref": "ResumeObjectPolicy" }
+    }
+  }
+}

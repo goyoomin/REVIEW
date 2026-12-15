@@ -1,0 +1,8 @@
+export const RECORD_LIST_LIMIT = 20;
+export const INTERVIEW_RESULTS_LIMIT = 48;
+export const RECENT_RECORD_COMPARE_LIMIT = 3;
+export const COMPARE_RECORD_HISTORY_LIMIT = 40;
+export const COMPARE_RECORDS_PER_PAGE = 5;
+export const PUBLIC_JOB_DEFAULT_PAGE = 1;
+export const PUBLIC_JOB_DEFAULT_PAGE_SIZE = 20;
+export const PUBLIC_JOB_PAGE_SIZE_OPTIONS = [10, 20, 50, 100] as const;

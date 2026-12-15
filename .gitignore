@@ -1,0 +1,54 @@
+node_modules/
+.next/
+
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files
+.env
+.env.*
+!.env.example
+!.env.local.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+# local Codex development server logs
+.codex-dev-server.*.log
+# Generated QA output and report source snapshots (not application source).
+/artifacts/
+
+# Generated browser captures and diagnostic logs are local-only.
+/tmp/
+*.log
+
+# Private signing keys and exported credential bundles.
+*.key
+*.p12
+*.pfx

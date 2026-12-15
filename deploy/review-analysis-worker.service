@@ -1,0 +1,22 @@
+[Unit]
+Description=RE:VIEW upload analysis worker
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=review-worker
+Group=review-worker
+WorkingDirectory=/opt/review
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/review/worker.env
+Environment=PLAYWRIGHT_BROWSERS_PATH=/opt/review-browsers
+ExecStart=/usr/bin/npm run analysis:worker
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=1260
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

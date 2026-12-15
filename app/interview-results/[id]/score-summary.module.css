@@ -1,0 +1,37 @@
+.summary { margin-top: 16px; padding-block: 14px; border-block: 1px solid #dce5df; color: #17211d; }
+.heading { font-size: 16px; font-weight: 700; margin: 0 0 12px; }
+.scores { display: grid; grid-template-columns: 1.35fr repeat(3, minmax(0, 1fr)); gap: 20px; }
+.scores > div { min-width: 0; }
+.scores h3 { font-size: 14px; font-weight: 650; color: #52615b; }
+.domain { border-left: 1px solid #dce5df; padding-left: 20px; }
+.total { margin-top: 7px; font-size: clamp(34px, 3vw, 40px); font-weight: 750; line-height: 1.3; letter-spacing: -.04em; color: var(--color-action-primary, #047857); }
+.total small, .domainValue small { font-size: 13px; font-weight: 500; color: #667085; letter-spacing: normal; }
+.emptyTotal { font-size: 25px; letter-spacing: -.03em; color: #52615b; }
+.domainValue { margin-top: 10px; font-size: 27px; font-weight: 700; line-height: 1.5; letter-spacing: -.025em; }
+.domainValue > span { font-size: 17px; }
+.domainValue small { margin-left: 3px; }
+.status, .excluded { margin-top: 6px; font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.status { color: #52615b; }
+.excluded { color: #97551a; }
+.message { margin-top: 10px; font-size: 14px; color: #52615b; line-height: 1.8; }
+.criteria { margin-top: 4px; font-size: 13px; line-height: 1.8; }
+.criteria > summary { cursor: pointer; color: var(--color-action-primary, #047857); font-weight: 700; padding-block: 10px; min-height: 44px; width: fit-content; border-radius: 4px; }
+.criteria > summary:focus-visible { outline: 3px solid var(--color-action-primary, #047857); outline-offset: 3px; }
+.explanation { margin-top: 8px; padding-top: 16px; border-top: 1px solid #e5ece8; color: #52615b; }
+.explanation > p + p { margin-top: 10px; }
+.explanation h3 { font-weight: 700; color: #17211d; margin-top: 18px; }
+.explanation ul { list-style: none; margin-block: 8px 14px; padding: 0; }
+.explanation li { padding-block: 10px; border-bottom: 1px solid #e5ece8; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.explanation li strong { color: #17211d; }
+.explanation li p { flex-basis: 100%; }
+@media (max-width: 900px) {
+  .scores { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .domain:nth-child(3) { border-left: 0; padding-left: 0; }
+  .domain:nth-child(n+3) { border-top: 1px solid #dce5df; padding-top: 18px; }
+}
+@media (max-width: 640px) {
+  .scores { gap: 18px 12px; }
+  .domain { padding-left: 12px; }
+  .domainValue { font-size: 24px; }
+  .domainValue > span { font-size: 15px; }
+}

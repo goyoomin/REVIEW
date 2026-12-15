@@ -1,0 +1,34 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ListBucketsForConsole",
+      "Effect": "Allow",
+      "Action": "s3:ListAllMyBuckets",
+      "Resource": "*"
+    },
+    {
+      "Sid": "ReadResumeBucketLocation",
+      "Effect": "Allow",
+      "Action": "s3:GetBucketLocation",
+      "Resource": "arn:aws:s3:::YOUR_RESUME_BUCKET_NAME"
+    },
+    {
+      "Sid": "ListResumeFiles",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::YOUR_RESUME_BUCKET_NAME",
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": ["", "resumes", "resumes/", "resumes/*"]
+        }
+      }
+    },
+    {
+      "Sid": "ManageResumeFiles",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+      "Resource": "arn:aws:s3:::YOUR_RESUME_BUCKET_NAME/resumes/*"
+    }
+  ]
+}
