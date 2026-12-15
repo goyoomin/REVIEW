@@ -1,0 +1,68 @@
+name: Import RE:VIEW project
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-project.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and unpack the reviewed project archive
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib, stat, zipfile
+          archive = pathlib.Path("고유민_REVIEW_AI모의면접서비스.zip")
+          expected = "67f43aea7b200baaff05ab76d1e3c2ed68ed3a193331dd1bd0da72fa35a80660"
+          if hashlib.sha256(archive.read_bytes()).hexdigest() != expected:
+              raise SystemExit("Archive checksum mismatch")
+          count = 0
+          with zipfile.ZipFile(archive) as source:
+              if source.testzip() is not None:
+                  raise SystemExit("Archive integrity check failed")
+              for entry in source.infolist():
+                  if entry.is_dir():
+                      continue
+                  name = pathlib.PurePosixPath(entry.filename)
+                  if name.is_absolute() or ".." in name.parts or not name.parts or name.parts[0] != "REVIEW":
+                      raise SystemExit("Unexpected archive path")
+                  rel = name.relative_to("REVIEW")
+                  mode = entry.external_attr >> 16
+                  if stat.S_ISLNK(mode):
+                      raise SystemExit("Archive symlinks are not allowed")
+                  if ".git" in rel.parts or rel.parts[0] in {"tmp", "artifacts"}:
+                      raise SystemExit("Unexpected generated or private path")
+                  if rel.name.startswith(".env") and rel.name not in {".env.example", ".env.local.example"}:
+                      raise SystemExit("Environment secrets are not allowed")
+                  if rel.name.endswith((".log", ".pem", ".key", ".p12", ".pfx")) or str(rel) == "img.png":
+                      raise SystemExit("Unexpected generated or private file")
+                  if rel.parts[:2] == (".github", "workflows"):
+                      continue
+                  target = pathlib.Path(*rel.parts)
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(source.read(entry))
+                  if mode & 0o111:
+                      target.chmod(0o755)
+                  count += 1
+          readme = pathlib.Path("README.md")
+          text = readme.read_text()
+          text = text.replace("https://github.com/goyoomin/capstone-RE-VIEW.git", "https://github.com/goyoomin/REVIEW.git").replace("cd capstone-RE-VIEW", "cd REVIEW")
+          text = text.replace("> 비공개 저장소로 운영 중인 경우 내려받기 권한이 필요합니다. 로컬 실행은 기본 브랜치인 `main`을 사용합니다.", "> 로컬 실행은 기본 브랜치인 `main`을 사용합니다.")
+          text = text.replace("수동 실행/예약 실행으로 공식 민간기업 채용공고 동기화", "수동 실행으로 공식 민간기업 채용공고 동기화 (별도 운영 설정 필요)")
+          text = text.replace("수동 실행/예약 실행으로 저장소 파일 삭제 대기 작업 재시도", "수동 실행으로 저장소 파일 삭제 대기 작업 재시도 (별도 운영 설정 필요)")
+          readme.write_text(text)
+          archive.unlink()
+          print(f"Verified archive checksum; imported {count} source files without original Git history")
+          PY
+      - name: Commit project files
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all
+          git commit -m "Add RE:VIEW application files and project documentation"
+          git push origin HEAD:main
