@@ -1,0 +1,33 @@
+name: Sync Company Jobs
+
+on:
+  workflow_dispatch:
+
+jobs:
+  sync-company-jobs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      MONGODB_DB_NAME: ${{ secrets.MONGODB_DB_NAME }}
+      OPENDART_API_KEY: ${{ secrets.OPENDART_API_KEY }}
+      JOB_SYNC_COMPANY_LIMIT: ${{ vars.JOB_SYNC_COMPANY_LIMIT || '30' }}
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browser
+        run: npx playwright install chromium
+
+      - name: Sync company jobs
+        run: npm run jobs:sync

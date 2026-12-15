@@ -1,0 +1,54 @@
+name: Export history-free public source
+
+"on":
+  pull_request:
+    paths:
+      - ".github/workflows/public-source.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Export only the current source tree
+        shell: bash
+        run: |
+          git archive --format=zip --prefix=RE-VIEW/ --output="$RUNNER_TEMP/RE-VIEW_public_source.zip" HEAD
+          python3 - "$RUNNER_TEMP/RE-VIEW_public_source.zip" <<'PY'
+          import pathlib, sys, zipfile
+          archive = pathlib.Path(sys.argv[1])
+          with zipfile.ZipFile(archive) as source:
+              names = [n for n in source.namelist() if not n.endswith("/")]
+              forbidden = []
+              for name in names:
+                  rel = pathlib.PurePosixPath(name).relative_to("RE-VIEW")
+                  parts = rel.parts
+                  base = rel.name
+                  if ".git" in parts or parts[0] in {"tmp", "artifacts"}:
+                      forbidden.append(str(rel))
+                  if base.startswith(".env") and base not in {".env.example", ".env.local.example"}:
+                      forbidden.append(str(rel))
+                  if base.endswith((".log", ".pem", ".key", ".p12", ".pfx")) or str(rel) == "img.png":
+                      forbidden.append(str(rel))
+              if forbidden:
+                  raise SystemExit("Unexpected private/generated paths: " + ", ".join(sorted(set(forbidden))))
+              required = {"RE-VIEW/README.md", "RE-VIEW/package.json", "RE-VIEW/.env.local.example"}
+              if not required.issubset(names):
+                  raise SystemExit("Missing required source files")
+              print(f"Verified {len(names)} current source files; no Git history or tracked environment secrets")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RE-VIEW-public-source
+          path: ${{ runner.temp }}/RE-VIEW_public_source.zip
+          retention-days: 7
+          if-no-files-found: error
